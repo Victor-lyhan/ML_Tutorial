@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Field Guide to Machine Intelligence</title>
+<style>
+  /* ============ tokens ============ */
+  :root {
+    color-scheme: light;
+    --paper: #f7f7f4;
+    --surface: #fcfcfb;
+    --surface-2: #f1f1ec;
+    --ink: #16181d;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --hairline: #e1e0d9;
+    --baseline: #c3c2b7;
+    --grid-minor: rgba(42, 120, 214, 0.055);
+    --grid-major: rgba(42, 120, 214, 0.10);
+    --accent: #2a78d6;
+    --accent-deep: #1c5cab;
+    --accent-wash: rgba(42, 120, 214, 0.09);
+    --s1: #2a78d6;  /* blue    */
+    --s2: #eb6834;  /* orange  */
+    --s3: #1baf7a;  /* aqua    */
+    --s4: #eda100;  /* yellow  */
+    --code-bg: #eef0ee;
+    --shadow: 0 1px 2px rgba(11,11,11,0.05), 0 8px 24px rgba(11,11,11,0.06);
+    --ring: rgba(11,11,11,0.10);
+    --mono: "SF Mono", ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: Seravek, "Avenir Next", Avenir, "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --paper: #101216;
+      --surface: #1a1a19;
+      --surface-2: #202226;
+      --ink: #f2f3f5;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --hairline: #2c2c2a;
+      --baseline: #383835;
+      --grid-minor: rgba(57, 135, 229, 0.06);
+      --grid-major: rgba(57, 135, 229, 0.11);
+      --accent: #3987e5;
+      --accent-deep: #6da7ec;
+      --accent-wash: rgba(57, 135, 229, 0.13);
+      --s1: #3987e5;
+      --s2: #d95926;
+      --s3: #199e70;
+      --s4: #c98500;
+      --code-bg: #23252b;
+      --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+      --ring: rgba(255,255,255,0.10);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #101216;
+    --surface: #1a1a19;
+    --surface-2: #202226;
+    --ink: #f2f3f5;
+    --ink-2: #c3c2b7;
+    --muted: #898781;
+    --hairline: #2c2c2a;
+    --baseline: #383835;
+    --grid-minor: rgba(57, 135, 229, 0.06);
+    --grid-major: rgba(57, 135, 229, 0.11);
+    --accent: #3987e5;
+    --accent-deep: #6da7ec;
+    --accent-wash: rgba(57, 135, 229, 0.13);
+    --s1: #3987e5;
+    --s2: #d95926;
+    --s3: #199e70;
+    --s4: #c98500;
+    --code-bg: #23252b;
+    --shadow: 0 1px 2px rgba(0,0,0,0.4), 0 8px 24px rgba(0,0,0,0.35);
+    --ring: rgba(255,255,255,0.10);
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --paper: #f7f7f4;
+    --surface: #fcfcfb;
+    --surface-2: #f1f1ec;
+    --ink: #16181d;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --hairline: #e1e0d9;
+    --baseline: #c3c2b7;
+    --grid-minor: rgba(42, 120, 214, 0.055);
+    --grid-major: rgba(42, 120, 214, 0.10);
+    --accent: #2a78d6;
+    --accent-deep: #1c5cab;
+    --accent-wash: rgba(42, 120, 214, 0.09);
+    --s1: #2a78d6;
+    --s2: #eb6834;
+    --s3: #1baf7a;
+    --s4: #eda100;
+    --code-bg: #eef0ee;
+    --shadow: 0 1px 2px rgba(11,11,11,0.05), 0 8px 24px rgba(11,11,11,0.06);
+    --ring: rgba(11,11,11,0.10);
+  }
+
+  /* ============ base ============ */
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid-major) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+      linear-gradient(var(--grid-minor) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-minor) 1px, transparent 1px);
+    background-size: 132px 132px, 132px 132px, 22px 22px, 22px 22px;
+  }
+  h1, h2, h3 { font-family: var(--mono); letter-spacing: -0.02em; text-wrap: balance; line-height: 1.2; }
+  h1 { font-size: clamp(2.1rem, 5.5vw, 3.6rem); margin: 0 0 0.6rem; font-weight: 700; }
+  h2 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin: 0 0 0.75rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 0.4rem; }
+  p { margin: 0 0 1rem; max-width: 68ch; }
+  a { color: var(--accent-deep); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  code, .mono { font-family: var(--mono); }
+  code { background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.86em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+  ::selection { background: var(--accent-wash); }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--accent-deep);
+    display: block;
+    margin-bottom: 0.75rem;
+  }
+  .lede { font-size: 1.15rem; color: var(--ink-2); max-width: 60ch; }
+
+  /* ============ nav ============ */
+  header.site {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--hairline);
+  }
+  .nav-inner {
+    max-width: 1080px; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; gap: 20px;
+  }
+  .brand {
+    font-family: var(--mono); font-size: 0.82rem; font-weight: 700;
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+    padding: 14px 0;
+  }
+  .brand .dot { color: var(--accent); }
+  nav.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs a {
+    font-family: var(--mono); font-size: 0.78rem; text-decoration: none;
+    color: var(--ink-2); padding: 16px 12px 13px; white-space: nowrap;
+    border-bottom: 3px solid transparent;
+  }
+  nav.tabs a .num { color: var(--muted); margin-right: 4px; }
+  nav.tabs a:hover { color: var(--ink); }
+  nav.tabs a[aria-current="page"] {
+    color: var(--ink); border-bottom-color: var(--accent); font-weight: 700;
+  }
+
+  /* ============ layout ============ */
+  main { max-width: 1080px; margin: 0 auto; padding: 0 20px 80px; }
+  .page { display: none; padding-top: 48px; }
+  .page.active { display: block; animation: fadein 0.35s ease; }
+  @keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .page.active { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+  section.block { margin: 56px 0 0; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--ring);
+    border-radius: 10px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+  }
+  .grid { display: grid; gap: 16px; }
+  .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 780px) {
+    .grid.cols-3, .grid.cols-2 { grid-template-columns: 1fr; }
+  }
+
+  /* ============ hero ============ */
+  .hero { position: relative; padding: 64px 0 24px; }
+  .hero-canvas-wrap {
+    position: relative; border: 1px solid var(--ring); border-radius: 12px;
+    overflow: hidden; background: var(--surface); box-shadow: var(--shadow);
+    margin-top: 36px;
+  }
+  #netCanvas { display: block; width: 100%; height: 300px; }
+  .hero-canvas-label {
+    position: absolute; left: 14px; bottom: 10px;
+    font-family: var(--mono); font-size: 0.68rem; color: var(--muted);
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .cursor-block { display: inline-block; width: 0.55em; height: 1em; background: var(--accent);
+    vertical-align: -0.12em; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cursor-block { animation: none; } }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+  .btn {
+    font-family: var(--mono); font-size: 0.82rem; font-weight: 700;
+    padding: 11px 18px; border-radius: 8px; text-decoration: none;
+    border: 1px solid transparent; cursor: pointer; display: inline-block;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { background: var(--accent-deep); color: #fff; }
+  :root[data-theme="dark"] .btn.primary:hover, :root:not([data-theme="light"]) .btn.primary:hover { color: #fff; }
+  .btn.ghost { border-color: var(--baseline); color: var(--ink); background: transparent; }
+  .btn.ghost:hover { border-color: var(--accent); color: var(--accent-deep); }
+
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 40px; }
+  @media (max-width: 780px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat { background: var(--surface); border: 1px solid var(--ring); border-radius: 10px; padding: 16px 18px; }
+  .stat .val { font-family: var(--mono); font-size: 1.7rem; font-weight: 700; color: var(--ink); }
+  .stat .lbl { font-size: 0.8rem; color: var(--ink-2); margin-top: 2px; }
+
+  /* ============ nested AI/ML/DL diagram ============ */
+  .nest { border: 2px solid var(--s1); border-radius: 14px; padding: 18px 20px; background: var(--surface); }
+  .nest .nest { border-color: var(--s2); margin-top: 12px; }
+  .nest .nest .nest { border-color: var(--s3); }
+  .nest-title { font-family: var(--mono); font-weight: 700; font-size: 0.85rem; }
+  .nest-sub { font-size: 0.86rem; color: var(--ink-2); margin: 2px 0 0; max-width: none; }
+
+  /* ============ loop diagram ============ */
+  .loop { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; }
+  .loop-step { flex: 1 1 150px; background: var(--surface); border: 1px solid var(--ring);
+    border-radius: 10px; padding: 14px 16px; position: relative; margin-right: 26px; }
+  .loop-step:last-child { margin-right: 0; }
+  .loop-step::after {
+    content: "→"; position: absolute; right: -22px; top: 50%; transform: translateY(-50%);
+    font-family: var(--mono); color: var(--muted); font-size: 1rem;
+  }
+  .loop-step:last-child::after { content: "↺"; right: auto; left: -22px; display: none; }
+  .loop-step .k { font-family: var(--mono); font-size: 0.7rem; color: var(--accent-deep);
+    text-transform: uppercase; letter-spacing: 0.1em; }
+  .loop-step h3 { margin: 4px 0 4px; }
+  .loop-step p { font-size: 0.85rem; color: var(--ink-2); margin: 0; }
+  @media (max-width: 780px) {
+    .loop-step { margin-right: 0; margin-bottom: 26px; flex-basis: 100%; }
+    .loop-step::after { content: "↓"; right: 50%; top: auto; bottom: -24px; transform: translateX(50%); }
+    .loop-step:last-child { margin-bottom: 0; }
+    .loop-step:last-child::after { display: none; }
+  }
+
+  /* ============ playground ============ */
+  .playground { border: 1px solid var(--ring); border-radius: 12px; overflow: hidden;
+    background: var(--surface); box-shadow: var(--shadow); }
+  .pg-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 14px; border-bottom: 1px solid var(--hairline); }
+  .pg-toolbar .spacer { flex: 1; }
+  .chip-btn {
+    font-family: var(--mono); font-size: 0.75rem; font-weight: 700; cursor: pointer;
+    border: 1px solid var(--baseline); background: transparent; color: var(--ink);
+    border-radius: 999px; padding: 7px 14px;
+  }
+  .chip-btn:hover { border-color: var(--accent); }
+  .chip-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent-deep); }
+  .chip-btn.cls-a[aria-pressed="true"] { border-color: var(--s1); color: var(--s1); background: color-mix(in srgb, var(--s1) 12%, transparent); }
+  .chip-btn.cls-b[aria-pressed="true"] { border-color: var(--s2); color: var(--s2); background: color-mix(in srgb, var(--s2) 12%, transparent); }
+  #pgCanvas { display: block; width: 100%; height: 380px; cursor: crosshair; touch-action: none; }
+  .pg-status { display: flex; gap: 22px; flex-wrap: wrap; padding: 10px 16px;
+    border-top: 1px solid var(--hairline); font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); }
+  .pg-status b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* ============ timeline ============ */
+  .era { margin-top: 44px; }
+  .era-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .era-chip { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; padding: 4px 10px; border-radius: 999px; color: #fff; }
+  .era-years { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+  .era.winter .card { background: var(--surface-2); }
+  .tl { list-style: none; margin: 18px 0 0; padding: 0 0 0 22px; border-left: 2px solid var(--hairline); display: grid; gap: 14px; }
+  .tl li { position: relative; }
+  .tl li::before { content: ""; position: absolute; left: -29px; top: 14px; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--era-color, var(--accent)); border: 2px solid var(--paper); }
+  .tl .card { padding: 14px 18px; }
+  .tl .yr { font-family: var(--mono); font-weight: 700; font-size: 0.8rem; color: var(--era-color, var(--accent)); }
+  .tl h3 { display: inline; margin-left: 8px; font-size: 0.98rem; }
+  .tl p { font-size: 0.92rem; color: var(--ink-2); margin: 6px 0 0; max-width: none; }
+
+  /* ============ chart ============ */
+  .chart-card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px;
+    box-shadow: var(--shadow); padding: 20px; position: relative; }
+  .chart-title { font-family: var(--mono); font-size: 0.85rem; font-weight: 700; margin: 0 0 2px; }
+  .chart-sub { font-size: 0.8rem; color: var(--muted); margin: 0 0 12px; }
+  .chart-scroll { overflow-x: auto; }
+  #scaleChart { display: block; min-width: 560px; width: 100%; height: auto; }
+  .chart-tip {
+    position: absolute; pointer-events: none; z-index: 5; display: none;
+    background: var(--ink); color: var(--paper); font-family: var(--mono); font-size: 0.72rem;
+    padding: 7px 10px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -130%);
+  }
+  .chart-tip b { display: block; font-size: 0.78rem; }
+  details.tbl { margin-top: 14px; }
+  details.tbl summary { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); cursor: pointer; }
+  details.tbl table { border-collapse: collapse; margin-top: 10px; font-size: 0.82rem; width: 100%; }
+  details.tbl th, details.tbl td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--hairline); }
+  details.tbl td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  details.tbl th { font-family: var(--mono); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+  /* ============ curriculum ============ */
+  .phase { margin-top: 44px; }
+  .phase-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+  .phase-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; flex: 1 1 140px; min-width: 120px; }
+  .phase-bar span { display: block; height: 100%; border-radius: 999px; background: var(--phase-color, var(--accent)); transition: width 0.3s ease; }
+  .phase-count { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+  .course { display: flex; gap: 12px; align-items: flex-start; padding: 16px; }
+  .course input[type="checkbox"] {
+    appearance: none; width: 20px; height: 20px; margin: 2px 0 0; flex: none; cursor: pointer;
+    border: 2px solid var(--baseline); border-radius: 6px; background: transparent; display: grid; place-content: center;
+  }
+  .course input[type="checkbox"]:hover { border-color: var(--phase-color, var(--accent)); }
+  .course input[type="checkbox"]:checked { background: var(--phase-color, var(--accent)); border-color: var(--phase-color, var(--accent)); }
+  .course input[type="checkbox"]:checked::after { content: "✓"; color: #fff; font-size: 0.8rem; font-weight: 700; line-height: 1; }
+  .course.done .course-title { text-decoration: line-through; color: var(--muted); }
+  .course-dir { font-family: var(--mono); font-size: 0.68rem; color: var(--phase-color, var(--accent)); font-weight: 700; }
+  .course-title { font-weight: 700; font-size: 0.95rem; line-height: 1.35; }
+  .course-desc { font-size: 0.83rem; color: var(--ink-2); margin: 3px 0 0; max-width: none; }
+  .course-files { font-family: var(--mono); font-size: 0.68rem; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+  .overall { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 20px; }
+  .overall .phase-bar { height: 10px; }
+  .overall .pct { font-family: var(--mono); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* ============ resources ============ */
+  .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 20px 0 22px; }
+  .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+  .res { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; }
+  .res .cat { font-family: var(--mono); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent-deep); }
+  .res a.title { font-weight: 700; font-size: 0.98rem; text-decoration: none; color: var(--ink); }
+  .res a.title:hover { color: var(--accent-deep); text-decoration: underline; }
+  .res p { font-size: 0.85rem; color: var(--ink-2); margin: 0; max-width: none; }
+
+  /* ============ misc ============ */
+  .note { border-left: 3px solid var(--accent); background: var(--accent-wash);
+    border-radius: 0 8px 8px 0; padding: 12px 16px; font-size: 0.92rem; }
+  .note code { background: color-mix(in srgb, var(--paper) 70%, transparent); }
+  dl.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; }
+  dl.gloss dt { font-family: var(--mono); font-weight: 700; font-size: 0.82rem; color: var(--accent-deep); }
+  dl.gloss dd { margin: 0; font-size: 0.9rem; color: var(--ink-2); }
+  @media (max-width: 640px) { dl.gloss { grid-template-columns: 1fr; gap: 2px; } dl.gloss dd { margin-bottom: 10px; } }
+  footer.site { border-top: 1px solid var(--hairline); margin-top: 40px; }
+  .foot-inner { max-width: 1080px; margin: 0 auto; padding: 26px 20px 40px;
+    font-family: var(--mono); font-size: 0.72rem; color: var(--muted); display: flex; gap: 16px; flex-wrap: wrap; justify-content: space-between; }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="nav-inner">
+    <a class="brand" href="#/start">ml_tutorial<span class="dot">.</span>guide</a>
+    <nav class="tabs" aria-label="Chapters">
+      <a href="#/start" data-route="start"><span class="num">00</span>Start</a>
+      <a href="#/intro" data-route="intro"><span class="num">01</span>What is AI</a>
+      <a href="#/history" data-route="history"><span class="num">02</span>History</a>
+      <a href="#/scaling" data-route="scaling"><span class="num">03</span>The Scaling Era</a>
+      <a href="#/curriculum" data-route="curriculum"><span class="num">04</span>Curriculum</a>
+      <a href="#/resources" data-route="resources"><span class="num">05</span>Resources</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ================= 00 START ================= -->
+  <div class="page" id="page-start">
+    <div class="hero">
+      <span class="eyebrow">~/ml_tutorial $ jupyter lab</span>
+      <h1>Machines that learn<span class="cursor-block" aria-hidden="true"></span></h1>
+      <p class="lede">An interactive field guide to artificial intelligence — what it actually is, the eighty-year story of how it got here, why models suddenly got a billion times bigger, and a complete hands-on curriculum to build it yourself, one notebook at a time.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#/curriculum">Start the curriculum →</a>
+        <a class="btn ghost" href="#/intro">First, what is AI?</a>
+      </div>
+      <div class="hero-canvas-wrap">
+        <canvas id="netCanvas" aria-label="Animated diagram of a neural network with signals flowing between layers"></canvas>
+        <span class="hero-canvas-label">fig. 0 — a neural network, thinking (move your cursor through it)</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="val">42</div><div class="lbl">Jupyter notebooks, from <code>print("hi")</code> to transfer learning</div></div>
+        <div class="stat"><div class="val">25</div><div class="lbl">tutorials across four phases: Python, ML, signals, deep learning</div></div>
+        <div class="stat"><div class="val">83 yrs</div><div class="lbl">of history, from the first artificial neuron (1943) to today</div></div>
+        <div class="stat"><div class="val">10¹²×</div><div class="lbl">growth in model size since the Perceptron — charted in chapter 03</div></div>
+      </div>
+    </div>
+
+    <section class="block">
+      <h2>How to use this guide</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <span class="eyebrow">Understand</span>
+          <h3>Learn the ideas</h3>
+          <p style="font-size:0.9rem; color:var(--ink-2); max-width:none;">Chapter 01 explains what AI, machine learning, and deep learning actually mean — and lets you train a real classifier by clicking points on a canvas. Chapter 02 tells the whole story, winters included.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow">See the trajectory</span>
+          <h3>Follow the explosion</h3>
+          <p style="font-size:0.9rem; color:var(--ink-2); max-width:none;">Chapter 03 charts how models grew from 512 weights to over a trillion parameters, and what changed each decade to make that possible: GPUs, ImageNet, transformers, and scale itself.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow">Build</span>
+          <h3>Do the work</h3>
+          <p style="font-size:0.9rem; color:var(--ink-2); max-width:none;">Chapter 04 is the full 25-tutorial curriculum behind this site. Every lesson is a Google Colab notebook — no setup, just open and run. Check lessons off as you go; this page remembers your progress.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="note">
+        <strong>Who this is for.</strong> Students starting from zero. The curriculum assumes no prior programming — Phase 0 teaches Python itself — and builds to convolutional neural networks and transfer learning. It grew out of the BWSI Medlytics program and was assembled by Victor H.
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 01 WHAT IS AI ================= -->
+  <div class="page" id="page-intro">
+    <span class="eyebrow">Chapter 01</span>
+    <h1>What is AI, actually?</h1>
+    <p class="lede">Strip away the hype and one idea remains: instead of writing rules by hand, we write programs that <em>find the rules themselves</em> by studying examples. Everything else — chatbots, self-driving cars, protein folding — is that one idea, scaled.</p>
+
+    <section class="block">
+      <h2>Three nested circles</h2>
+      <p>The terms get used interchangeably, but they nest like Russian dolls. Each inner circle is a <em>subset</em> of the one outside it — and each is where most of the action moved next.</p>
+      <div class="nest">
+        <div class="nest-title" style="color:var(--s1)">ARTIFICIAL INTELLIGENCE — 1956</div>
+        <p class="nest-sub">Any technique that makes computers do things that seem to require intelligence: planning, reasoning, perceiving, playing chess. Includes hand-written rules and search — no learning required.</p>
+        <div class="nest">
+          <div class="nest-title" style="color:var(--s2)">MACHINE LEARNING — 1980s ↗</div>
+          <p class="nest-sub">Programs that improve from data instead of being explicitly programmed. Regression, decision trees, support vector machines, k-nearest neighbors — the core of this curriculum's Phase 1.</p>
+          <div class="nest">
+            <div class="nest-title" style="color:var(--s3)">DEEP LEARNING — 2012 ↗↗</div>
+            <p class="nest-sub">Machine learning with many-layered neural networks that learn their own features from raw data — pixels, audio, text. The engine behind essentially every headline AI system since 2012.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Three ways machines learn</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s1)">Supervised</span>
+          <h3>Learn from labeled examples</h3>
+          <p style="font-size:0.88rem;color:var(--ink-2);max-width:none;">Show the model inputs <em>and</em> the right answers: this scan is a tumor, this one isn't. It learns the mapping. Regression and classification — most of this curriculum — live here.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s2)">Unsupervised</span>
+          <h3>Find structure without answers</h3>
+          <p style="font-size:0.88rem;color:var(--ink-2);max-width:none;">No labels at all — the model discovers clusters, patterns, and compressions on its own. K-means clustering (tutorial 15) groups images without ever being told what they contain.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s3)">Reinforcement</span>
+          <h3>Learn from trial and reward</h3>
+          <p style="font-size:0.88rem;color:var(--ink-2);max-width:none;">An agent acts, the world responds, and a reward signal says how well it went. This is how AlphaGo learned to beat world champions — by playing itself millions of times.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>The core loop</h2>
+      <p>Nearly every learning algorithm — from the 1958 Perceptron to today's largest models — repeats the same four beats:</p>
+      <div class="loop">
+        <div class="loop-step"><span class="k">1 · Predict</span><h3>Guess</h3><p>Run the input through the model with its current parameters and produce an output.</p></div>
+        <div class="loop-step"><span class="k">2 · Measure</span><h3>Score the miss</h3><p>Compare the guess to the truth with a <strong>loss function</strong> — a single number for "how wrong."</p></div>
+        <div class="loop-step"><span class="k">3 · Adjust</span><h3>Nudge the weights</h3><p><strong>Gradient descent</strong>: shift every parameter slightly in the direction that shrinks the loss.</p></div>
+        <div class="loop-step"><span class="k">4 · Repeat</span><h3>Again, ×millions</h3><p>Loop over the data until the loss stops falling. That's it. That's training.</p></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Try it — train a classifier by hand</h2>
+      <p>This is a real logistic-regression classifier running in your browser — the same algorithm as tutorial 04. Drop points of two classes, hit <strong>Train</strong>, and watch gradient descent carve out a decision boundary. The shaded regions show what the model would predict everywhere.</p>
+      <div class="playground">
+        <div class="pg-toolbar" role="group" aria-label="Playground controls">
+          <button class="chip-btn cls-a" id="btnClassA" aria-pressed="true">● class A</button>
+          <button class="chip-btn cls-b" id="btnClassB" aria-pressed="false">● class B</button>
+          <span class="spacer"></span>
+          <button class="chip-btn" id="btnExample">load example</button>
+          <button class="chip-btn" id="btnTrain">▶ train</button>
+          <button class="chip-btn" id="btnStep">step ×10</button>
+          <button class="chip-btn" id="btnReset">reset</button>
+        </div>
+        <canvas id="pgCanvas" aria-label="Interactive scatter plot: click to add labeled points, then train a classifier to separate them"></canvas>
+        <div class="pg-status">
+          <span>points <b id="stPoints">0</b></span>
+          <span>epoch <b id="stEpoch">0</b></span>
+          <span>loss <b id="stLoss">—</b></span>
+          <span>accuracy <b id="stAcc">—</b></span>
+          <span id="stHint" style="color:var(--muted)">click the canvas to add points</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Six words you'll meet everywhere</h2>
+      <div class="card">
+        <dl class="gloss">
+          <dt>model</dt><dd>A mathematical function with adjustable knobs (parameters) that maps inputs to predictions.</dd>
+          <dt>features</dt><dd>The measurable properties you feed in — pixel values, word counts, a signal's frequencies.</dd>
+          <dt>labels</dt><dd>The right answers attached to training examples in supervised learning.</dd>
+          <dt>loss</dt><dd>A number scoring how wrong the model currently is. Training = making this small.</dd>
+          <dt>overfitting</dt><dd>Memorizing the training set instead of learning the pattern — great scores, useless model. Tutorial 04 is about catching this.</dd>
+          <dt>generalization</dt><dd>The real goal: performing well on data the model has never seen.</dd>
+        </dl>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 02 HISTORY ================= -->
+  <div class="page" id="page-history">
+    <span class="eyebrow">Chapter 02</span>
+    <h1>Eighty years in nine eras</h1>
+    <p class="lede">AI's history is not a straight line — it's a boom-bust cycle of extravagant promises, hard winters, and quiet decades of groundwork that suddenly paid off all at once. The gray eras below are the winters. Notice how much of what "won" later was invented during them.</p>
+    <div id="timeline"></div>
+  </div>
+
+  <!-- ================= 03 SCALING ================= -->
+  <div class="page" id="page-scaling">
+    <span class="eyebrow">Chapter 03</span>
+    <h1>The scaling era</h1>
+    <p class="lede">For fifty years, progress in AI meant cleverer algorithms. Around 2012 the field discovered something uncomfortable and thrilling: the same simple ideas, fed vastly more data on vastly more compute, kept getting better. Model size became a strategy.</p>
+
+    <section class="block">
+      <div class="chart-card">
+        <p class="chart-title">Model parameters, 1958 → 2024</p>
+        <p class="chart-sub">Learnable parameters per landmark model · log scale — every gridline is 1,000× the one below · hover any point</p>
+        <div class="chart-scroll"><svg id="scaleChart" role="img" aria-label="Log-scale chart of model parameter counts from the Perceptron's roughly 500 weights in 1958 to trillion-parameter models in the 2020s"></svg></div>
+        <div class="chart-tip" id="chartTip"></div>
+        <details class="tbl">
+          <summary>view as table</summary>
+          <table id="chartTable"><thead><tr><th>Year</th><th>Model</th><th>Parameters</th><th>Why it mattered</th></tr></thead><tbody></tbody></table>
+        </details>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>What changed each decade</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s1)">2006–2012 · Hardware</span>
+          <h3>GPUs turn out to be neural-net machines</h3>
+          <p style="font-size:0.9rem;color:var(--ink-2);max-width:none;">Graphics cards built for video games happened to be perfect for the matrix math of neural networks. AlexNet trained on two consumer GPUs — and beat every hand-engineered vision system on Earth.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s2)">2009–2015 · Data</span>
+          <h3>The internet becomes a dataset</h3>
+          <p style="font-size:0.9rem;color:var(--ink-2);max-width:none;">ImageNet's 14 million labeled images proved that deep networks were data-starved, not broken. Web-scale text corpora would soon do the same for language.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s3)">2017 · Architecture</span>
+          <h3>"Attention Is All You Need"</h3>
+          <p style="font-size:0.9rem;color:var(--ink-2);max-width:none;">The transformer replaced recurrence with attention — a design that parallelizes beautifully across thousands of chips. Nearly every frontier model since is a transformer.</p>
+        </div>
+        <div class="card">
+          <span class="eyebrow" style="color:var(--s4)">2020– · Scale as science</span>
+          <h3>Scaling laws &amp; alignment</h3>
+          <p style="font-size:0.9rem;color:var(--ink-2);max-width:none;">Researchers found that loss falls predictably with compute, data, and parameters — so labs could plan models years ahead. RLHF then turned raw predictors into assistants you can actually talk to.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="note">
+        <strong>A caveat worth remembering.</strong> Parameter count is a loud but crude measure — a 2015 ResNet with 25M parameters outperformed far larger earlier networks, and modern small models beat giants from three years ago. Data quality, architecture, and training technique all bend the curve. The chart shows ambition, not intelligence.
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= 04 CURRICULUM ================= -->
+  <div class="page" id="page-curriculum">
+    <span class="eyebrow">Chapter 04</span>
+    <h1>The curriculum</h1>
+    <p class="lede">Twenty-five tutorials in four phases, from your first line of Python to transfer learning on real histology images. Every lesson is a Jupyter notebook designed for Google Colab — open it, press run, start experimenting. Check off lessons as you finish; your progress is saved in this browser.</p>
+    <div class="note" style="margin-top:20px;">
+      <strong>Running the notebooks.</strong> Open any notebook in <a href="https://colab.research.google.com" target="_blank" rel="noopener">Google Colab</a> — no installation needed. Datasets and images load automatically from the web at runtime. Tutorial 01 walks through the GitHub + Colab workflow if it's your first time.
+    </div>
+    <div class="overall">
+      <span class="mono" style="font-size:0.75rem; color:var(--ink-2);">TOTAL PROGRESS</span>
+      <div class="phase-bar" style="--phase-color: var(--accent);"><span id="overallBar" style="width:0%"></span></div>
+      <span class="pct" id="overallPct">0%</span>
+      <button class="chip-btn" id="btnClearProgress">clear</button>
+    </div>
+    <div id="curriculum"></div>
+  </div>
+
+  <!-- ================= 05 RESOURCES ================= -->
+  <div class="page" id="page-resources">
+    <span class="eyebrow">Chapter 05</span>
+    <h1>Go deeper</h1>
+    <p class="lede">The best free material on the internet for each stage of the journey — courses to follow, books to keep open, tools to build with, and the handful of papers that actually changed everything.</p>
+    <div class="filter-row" id="resFilters" role="group" aria-label="Filter resources by type"></div>
+    <div class="res-grid" id="resGrid"></div>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div class="foot-inner">
+    <span>THE FIELD GUIDE TO MACHINE INTELLIGENCE</span>
+    <span>curriculum by Victor H. · built on BWSI Medlytics resources</span>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+
+/* ================= router ================= */
+const ROUTES = ["start", "intro", "history", "scaling", "curriculum", "resources"];
+function route() {
+  let r = (location.hash || "#/start").replace("#/", "");
+  if (!ROUTES.includes(r)) r = "start";
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const page = document.getElementById("page-" + r);
+  if (page) page.classList.add("active");
+  document.querySelectorAll("nav.tabs a").forEach(a => {
+    if (a.dataset.route === r) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+  window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
+  if (r === "scaling") drawScaleChart();
+}
+window.addEventListener("hashchange", route);
+
+/* ================= css var helper ================= */
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+/* ================= hero network canvas ================= */
+(function heroNet() {
+  const canvas = $("#netCanvas");
+  const ctx = canvas.getContext("2d");
+  const LAYERS = [4, 7, 7, 5, 2];
+  let nodes = [], edges = [], pulses = [], W = 0, H = 0, mouse = { x: -999, y: -999 };
+
+  function layout() {
+    const dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (W === 0 || H === 0) return; // tab hidden; ResizeObserver re-runs this when visible
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    nodes = []; edges = [];
+    const padX = Math.max(50, W * 0.08);
+    LAYERS.forEach((count, li) => {
+      const x = padX + (W - 2 * padX) * (li / (LAYERS.length - 1));
+      for (let i = 0; i < count; i++) {
+        const y = H * (i + 1) / (count + 1);
+        nodes.push({ x, y, layer: li, idx: i });
+      }
+    });
+    for (const a of nodes) for (const b of nodes) {
+      if (b.layer === a.layer + 1) edges.push({ a, b, w: Math.sin(a.idx * 3.7 + b.idx * 1.3 + a.layer) });
+    }
+  }
+
+  function spawnPulse() {
+    if (edges.length === 0) return;
+    const startEdges = edges.filter(e => e.a.layer === 0);
+    const e = startEdges[Math.floor(Math.random() * startEdges.length)];
+    pulses.push({ edge: e, t: 0 });
+  }
+
+  function draw(ts) {
+    ctx.clearRect(0, 0, W, H);
+    const ink = cssVar("--ink-2"), accent = cssVar("--accent");
+    // edges
+    for (const e of edges) {
+      const midx = (e.a.x + e.b.x) / 2, midy = (e.a.y + e.b.y) / 2;
+      const d = Math.hypot(mouse.x - midx, mouse.y - midy);
+      const glow = Math.max(0, 1 - d / 130);
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.07 + Math.abs(e.w) * 0.06 + glow * 0.5;
+      ctx.lineWidth = 1 + glow * 1.2;
+      ctx.beginPath(); ctx.moveTo(e.a.x, e.a.y); ctx.lineTo(e.b.x, e.b.y); ctx.stroke();
+    }
+    // pulses
+    ctx.globalAlpha = 1;
+    for (let i = pulses.length - 1; i >= 0; i--) {
+      const p = pulses[i];
+      p.t += 0.016;
+      if (p.t >= 1) {
+        const next = edges.filter(e => e.a === p.edge.b);
+        if (next.length) { p.edge = next[Math.floor(Math.random() * next.length)]; p.t = 0; }
+        else { pulses.splice(i, 1); continue; }
+      }
+      const x = p.edge.a.x + (p.edge.b.x - p.edge.a.x) * p.t;
+      const y = p.edge.a.y + (p.edge.b.y - p.edge.a.y) * p.t;
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(x, y, 2.4, 0, Math.PI * 2); ctx.fill();
+    }
+    // nodes
+    for (const n of nodes) {
+      const d = Math.hypot(mouse.x - n.x, mouse.y - n.y);
+      const glow = Math.max(0, 1 - d / 110);
+      ctx.fillStyle = cssVar("--surface");
+      ctx.strokeStyle = glow > 0.05 ? accent : ink;
+      ctx.globalAlpha = 0.55 + glow * 0.45;
+      ctx.lineWidth = 1.5 + glow * 1.5;
+      ctx.beginPath(); ctx.arc(n.x, n.y, 6 + glow * 3, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  let raf;
+  function loop() { draw(); raf = requestAnimationFrame(loop); }
+
+  layout();
+  if (REDUCED) {
+    for (let i = 0; i < 6; i++) spawnPulse();
+    draw();
+  } else {
+    setInterval(spawnPulse, 550);
+    loop();
+  }
+  window.addEventListener("resize", () => { layout(); if (REDUCED) draw(); });
+  new ResizeObserver(() => { layout(); if (REDUCED) draw(); }).observe(canvas);
+  canvas.addEventListener("pointermove", (ev) => {
+    const r = canvas.getBoundingClientRect();
+    mouse.x = ev.clientX - r.left; mouse.y = ev.clientY - r.top;
+    if (REDUCED) draw();
+  });
+  canvas.addEventListener("pointerleave", () => { mouse.x = -999; mouse.y = -999; if (REDUCED) draw(); });
+})();
+
+/* ================= perceptron playground ================= */
+(function playground() {
+  const canvas = $("#pgCanvas");
+  const ctx = canvas.getContext("2d");
+  let W = 0, H = 0;
+  let points = [];             // {x, y, label} in [0,1] space
+  let w1 = 0, w2 = 0, b = 0;   // logistic regression params
+  let epoch = 0, training = false, raf = null;
+
+  let currentClass = 0;
+  const btnA = $("#btnClassA"), btnB = $("#btnClassB");
+  function setClass(c) {
+    currentClass = c;
+    btnA.setAttribute("aria-pressed", c === 0);
+    btnB.setAttribute("aria-pressed", c === 1);
+  }
+  btnA.addEventListener("click", () => setClass(0));
+  btnB.addEventListener("click", () => setClass(1));
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    if (W === 0 || H === 0) return; // tab hidden; ResizeObserver re-runs this when visible
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+  function predict(px, py) { return sigmoid(w1 * (px * 2 - 1) + w2 * (py * 2 - 1) + b); }
+
+  function gdStep() {
+    const n = points.length;
+    if (n === 0) return;
+    let g1 = 0, g2 = 0, gb = 0;
+    for (const p of points) {
+      const fx = p.x * 2 - 1, fy = p.y * 2 - 1;
+      const err = sigmoid(w1 * fx + w2 * fy + b) - p.label;
+      g1 += err * fx; g2 += err * fy; gb += err;
+    }
+    const lr = 1.2;
+    w1 -= lr * g1 / n; w2 -= lr * g2 / n; b -= lr * gb / n;
+    epoch++;
+  }
+
+  function metrics() {
+    if (points.length === 0) return { loss: NaN, acc: NaN };
+    let loss = 0, correct = 0;
+    for (const p of points) {
+      const pr = Math.min(1 - 1e-7, Math.max(1e-7, predict(p.x, p.y)));
+      loss += -(p.label * Math.log(pr) + (1 - p.label) * Math.log(1 - pr));
+      if ((pr >= 0.5 ? 1 : 0) === p.label) correct++;
+    }
+    return { loss: loss / points.length, acc: correct / points.length };
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    const cA = cssVar("--s1"), cB = cssVar("--s2");
+    // probability field (matplotlib-style decision surface)
+    if (points.length > 0 && (w1 !== 0 || w2 !== 0 || b !== 0)) {
+      const cell = 14;
+      for (let gx = 0; gx < W; gx += cell) {
+        for (let gy = 0; gy < H; gy += cell) {
+          const pr = predict((gx + cell / 2) / W, (gy + cell / 2) / H);
+          const conf = Math.abs(pr - 0.5) * 2;
+          ctx.fillStyle = pr >= 0.5 ? cB : cA;
+          ctx.globalAlpha = 0.03 + conf * 0.10;
+          ctx.fillRect(gx, gy, cell - 1, cell - 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+      // decision boundary: w1*fx + w2*fy + b = 0 in feature space
+      const segs = [];
+      const f = (t) => t * 2 - 1;
+      // sample boundary by scanning edges of the unit square
+      if (Math.abs(w2) > 1e-9) {
+        for (const xu of [0, 1]) {
+          const fy = -(w1 * f(xu) + b) / w2;
+          const yu = (fy + 1) / 2;
+          if (yu >= -0.5 && yu <= 1.5) segs.push([xu * W, yu * H]);
+        }
+      }
+      if (Math.abs(w1) > 1e-9) {
+        for (const yu of [0, 1]) {
+          const fx = -(w2 * f(yu) + b) / w1;
+          const xu = (fx + 1) / 2;
+          if (xu > 0 && xu < 1) segs.push([xu * W, yu * H]);
+        }
+      }
+      if (segs.length >= 2) {
+        ctx.strokeStyle = cssVar("--ink");
+        ctx.lineWidth = 2;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(segs[0][0], segs[0][1]);
+        ctx.lineTo(segs[1][0], segs[1][1]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+    // points
+    for (const p of points) {
+      ctx.fillStyle = p.label === 0 ? cA : cB;
+      ctx.strokeStyle = cssVar("--surface");
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x * W, p.y * H, 7, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    // status
+    const m = metrics();
+    $("#stPoints").textContent = points.length;
+    $("#stEpoch").textContent = epoch;
+    $("#stLoss").textContent = isNaN(m.loss) ? "—" : m.loss.toFixed(3);
+    $("#stAcc").textContent = isNaN(m.acc) ? "—" : Math.round(m.acc * 100) + "%";
+    $("#stHint").textContent = points.length === 0 ? "click the canvas to add points"
+      : (epoch === 0 ? "now press ▶ train" : (training ? "training…" : ""));
+  }
+
+  canvas.addEventListener("pointerdown", (ev) => {
+    const r = canvas.getBoundingClientRect();
+    points.push({ x: (ev.clientX - r.left) / W, y: (ev.clientY - r.top) / H, label: currentClass });
+    draw();
+  });
+
+  function stopTraining() {
+    training = false;
+    if (raf) cancelAnimationFrame(raf);
+    $("#btnTrain").textContent = "▶ train";
+  }
+
+  $("#btnTrain").addEventListener("click", () => {
+    if (points.length === 0) return;
+    if (training) { stopTraining(); draw(); return; }
+    if (REDUCED) {
+      for (let i = 0; i < 400; i++) gdStep();
+      draw(); return;
+    }
+    training = true;
+    $("#btnTrain").textContent = "■ stop";
+    const start = epoch;
+    (function tick() {
+      for (let i = 0; i < 4; i++) gdStep();
+      draw();
+      if (training && epoch - start < 600) raf = requestAnimationFrame(tick);
+      else stopTraining(), draw();
+    })();
+  });
+
+  $("#btnStep").addEventListener("click", () => {
+    if (points.length === 0) return;
+    for (let i = 0; i < 10; i++) gdStep();
+    draw();
+  });
+
+  $("#btnReset").addEventListener("click", () => {
+    stopTraining();
+    points = []; w1 = w2 = b = 0; epoch = 0;
+    draw();
+  });
+
+  $("#btnExample").addEventListener("click", () => {
+    stopTraining();
+    points = []; w1 = w2 = b = 0; epoch = 0;
+    // two gaussian-ish blobs, deterministic
+    const blob = (cx, cy, label, n, seedBase) => {
+      for (let i = 0; i < n; i++) {
+        const a = Math.sin(seedBase + i * 12.9898) * 43758.5453;
+        const b2 = Math.sin(seedBase + i * 78.233) * 12543.8567;
+        const rx = (a - Math.floor(a)) - 0.5, ry = (b2 - Math.floor(b2)) - 0.5;
+        points.push({ x: cx + rx * 0.34, y: cy + ry * 0.34, label });
+      }
+    };
+    blob(0.30, 0.34, 0, 14, 1.0);
+    blob(0.68, 0.68, 1, 14, 7.0);
+    draw();
+  });
+
+  window.addEventListener("resize", resize);
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+})();
+
+/* ================= history timeline ================= */
+const ERAS = [
+  {
+    name: "Foundations", years: "1943–1955", color: "var(--s1)", winter: false,
+    blurb: "Before the field had a name, logicians and engineers asked whether thought itself could be mechanized.",
+    events: [
+      { yr: 1943, title: "The first artificial neuron", text: "Warren McCulloch and Walter Pitts publish a mathematical model of a neuron as a simple logic gate — proving networks of them could, in principle, compute anything." },
+      { yr: 1950, title: "The Turing Test", text: "Alan Turing's 'Computing Machinery and Intelligence' asks 'Can machines think?' and sidesteps philosophy with a practical test: can a machine's conversation pass as human?" },
+      { yr: 1952, title: "A program that learns", text: "Arthur Samuel's checkers player improves by playing against itself — he would later coin the term 'machine learning' in 1959." }
+    ]
+  },
+  {
+    name: "The Golden Age", years: "1956–1973", color: "var(--s1)", winter: false,
+    blurb: "The field is founded with boundless optimism — 'every aspect of learning… can in principle be so precisely described that a machine can be made to simulate it.'",
+    events: [
+      { yr: 1956, title: "The Dartmouth workshop", text: "John McCarthy coins the phrase 'artificial intelligence' for a summer workshop at Dartmouth College. Ten researchers attend. A field is born." },
+      { yr: 1958, title: "The Perceptron", text: "Frank Rosenblatt builds a machine that learns to recognize images by adjusting ~512 weights. The New York Times reports the Navy expects it to 'walk, talk, see, write, and reproduce itself.'" },
+      { yr: 1966, title: "ELIZA, the first chatbot", text: "Joseph Weizenbaum's pattern-matching 'therapist' fools users into pouring their hearts out — horrifying its own creator and previewing every chatbot debate since." },
+      { yr: 1969, title: "Perceptrons, the book", text: "Minsky and Papert prove single-layer perceptrons can't even learn XOR. Funding for neural networks evaporates for over a decade." }
+    ]
+  },
+  {
+    name: "First AI Winter", years: "1974–1980", color: "var(--muted)", winter: true,
+    blurb: "The promises come due. Machine translation fails, robots can't cross a room, and governments pull funding.",
+    events: [
+      { yr: 1973, title: "The Lighthill Report", text: "The UK government's review concludes AI has failed to achieve its 'grandiose objectives' — and dismantles British AI research almost overnight. DARPA cuts follow in the US." }
+    ]
+  },
+  {
+    name: "Expert Systems Boom", years: "1980–1987", color: "var(--s2)", winter: false,
+    blurb: "AI goes corporate: encode a human expert's knowledge as thousands of if-then rules, and sell it.",
+    events: [
+      { yr: 1980, title: "XCON saves DEC millions", text: "An expert system for configuring computer orders becomes AI's first blockbuster commercial success, sparking a billion-dollar industry." },
+      { yr: 1986, title: "Backpropagation goes mainstream", text: "Rumelhart, Hinton, and Williams popularize the algorithm that trains multi-layer networks — quietly solving the very problem that froze the field in 1969." }
+    ]
+  },
+  {
+    name: "Second AI Winter", years: "1987–1993", color: "var(--muted)", winter: true,
+    blurb: "Expert systems prove brittle and expensive to maintain; the specialized hardware market collapses. 'AI' becomes a word grant-writers avoid.",
+    events: [
+      { yr: 1987, title: "The LISP machine market collapses", text: "Desktop computers overtake the expensive specialized AI hardware, and hundreds of AI companies fold. Researchers rebrand their work as 'informatics' and 'analytics.'" }
+    ]
+  },
+  {
+    name: "Machine Learning Rises", years: "1993–2011", color: "var(--s3)", winter: false,
+    blurb: "The field quietly reinvents itself around statistics, data, and measurable benchmarks — the exact toolkit this curriculum teaches in Phase 1.",
+    events: [
+      { yr: 1997, title: "Deep Blue defeats Kasparov", text: "IBM's chess machine beats the world champion — brute-force search, not learning, but the world takes notice that machines can out-think humans somewhere." },
+      { yr: 1998, title: "LeNet-5 reads your checks", text: "Yann LeCun's convolutional network (60,000 parameters) reads handwritten digits on real bank checks — the direct ancestor of tutorials 13–16." },
+      { yr: 2001, title: "Random forests & practical ML", text: "Ensemble methods, SVMs, and boosting dominate real-world prediction. Statistical learning becomes an engineering discipline." },
+      { yr: 2009, title: "ImageNet", text: "Fei-Fei Li releases 14 million labeled images. The dataset — and its annual competition — becomes deep learning's proving ground." }
+    ]
+  },
+  {
+    name: "The Deep Learning Revolution", years: "2012–2016", color: "var(--s3)", winter: false,
+    blurb: "Neural networks — written off twice — return with GPUs and big data, and shatter every benchmark in sight.",
+    events: [
+      { yr: 2012, title: "AlexNet", text: "Krizhevsky, Sutskever, and Hinton's GPU-trained network cuts ImageNet's error rate nearly in half. Within two years, everyone in computer vision is training deep nets." },
+      { yr: 2014, title: "GANs — machines that imagine", text: "Ian Goodfellow's generative adversarial networks pit two networks against each other, producing the first convincing machine-generated images." },
+      { yr: 2016, title: "AlphaGo beats Lee Sedol", text: "DeepMind's system wins 4–1 at Go — a game with more positions than atoms in the universe. Move 37, a move no human would play, becomes legend." }
+    ]
+  },
+  {
+    name: "The Transformer Era", years: "2017–2020", color: "var(--s4)", winter: false,
+    blurb: "One architecture — attention — turns out to work for everything, and language becomes AI's center of gravity.",
+    events: [
+      { yr: 2017, title: "'Attention Is All You Need'", text: "Eight Google researchers publish the transformer. It becomes the most consequential architecture in the field's history." },
+      { yr: 2018, title: "BERT and GPT", text: "Pre-train on the whole internet, fine-tune for your task: transfer learning (tutorial 17's big idea) conquers language processing." },
+      { yr: 2020, title: "GPT-3 and AlphaFold 2", text: "A 175-billion-parameter model writes essays from a prompt, and DeepMind essentially solves protein-structure prediction — a 50-year grand challenge in biology." }
+    ]
+  },
+  {
+    name: "The Generative Era", years: "2021–today", color: "var(--s2)", winter: false,
+    blurb: "AI leaves the lab. Hundreds of millions of people now talk to, draw with, and code alongside learned models daily.",
+    events: [
+      { yr: 2022, title: "Diffusion models & ChatGPT", text: "DALL·E 2, Stable Diffusion, and Midjourney make image generation mainstream; in November, ChatGPT reaches 100 million users in two months — the fastest-adopted product in history." },
+      { yr: 2023, title: "The frontier-model race", text: "GPT-4, Claude, Gemini, and open-weight Llama models bring multimodal reasoning to the public — alongside the first serious global conversations about AI safety and regulation." },
+      { yr: 2024, title: "Models learn to reason", text: "Nobel Prizes go to neural-network pioneers (Hinton, Hopfield) and AlphaFold (Hassabis, Jumper); 'reasoning' models that think step-by-step before answering mark a new scaling axis: inference-time compute." },
+      { yr: 2026, title: "You are here", text: "Agents that use tools, write code, and carry out long tasks are the new frontier. The fundamentals in this curriculum — loss, gradients, generalization — are still the physics underneath all of it." }
+    ]
+  }
+];
+
+(function renderTimeline() {
+  const root = $("#timeline");
+  let html = "";
+  for (const era of ERAS) {
+    html += `<section class="era${era.winter ? " winter" : ""}" style="--era-color:${era.color}">
+      <div class="era-head">
+        <span class="era-chip" style="background:${era.winter ? "var(--muted)" : era.color}">${era.name}</span>
+        <span class="era-years">${era.years}</span>
+      </div>
+      <p style="color:var(--ink-2); font-size:0.95rem; margin-top:10px;">${era.blurb}</p>
+      <ul class="tl">`;
+    for (const ev of era.events) {
+      html += `<li><div class="card"><span class="yr">${ev.yr}</span><h3>${ev.title}</h3><p>${ev.text}</p></div></li>`;
+    }
+    html += `</ul></section>`;
+  }
+  root.innerHTML = html;
+})();
+
+/* ================= scaling chart ================= */
+const SCALE_DATA = [
+  { yr: 1958, name: "Perceptron (Mark I)", params: 512, note: "First trainable machine — ~512 adjustable weights" },
+  { yr: 1986, name: "NetTalk", params: 18000, note: "Backprop-trained net that learned to pronounce English" },
+  { yr: 1998, name: "LeNet-5", params: 60000, note: "CNN that read handwritten digits on bank checks" },
+  { yr: 2012, name: "AlexNet", params: 6.0e7, note: "GPU-trained CNN that ignited the deep learning boom" },
+  { yr: 2015, name: "ResNet-50", params: 2.5e7, note: "Deeper but smaller — architecture beats raw size" },
+  { yr: 2018, name: "BERT-Large", params: 3.4e8, note: "Pre-train once, fine-tune anywhere" },
+  { yr: 2019, name: "GPT-2", params: 1.5e9, note: "Text generation good enough to worry its makers" },
+  { yr: 2020, name: "GPT-3", params: 1.75e11, note: "Few-shot learning emerges from scale alone" },
+  { yr: 2022, name: "PaLM", params: 5.4e11, note: "Google's pathway to reasoning at scale" },
+  { yr: 2023, name: "GPT-4 (est.)", params: 1.8e12, note: "Undisclosed; widely estimated ~1.8T (mixture-of-experts)" },
+  { yr: 2024, name: "Llama 3.1 405B", params: 4.05e11, note: "Frontier scale, openly downloadable weights" }
+];
+const DIRECT_LABELS = new Set(["Perceptron (Mark I)", "AlexNet", "GPT-3", "GPT-4 (est.)"]);
+
+function fmtParams(p) {
+  if (p >= 1e12) return (p / 1e12).toFixed(p % 1e12 ? 1 : 0).replace(/\.0$/, "") + "T";
+  if (p >= 1e9) return (p / 1e9).toFixed(p % 1e9 ? 1 : 0).replace(/\.0$/, "") + "B";
+  if (p >= 1e6) return (p / 1e6).toFixed(0) + "M";
+  if (p >= 1e3) return (p / 1e3).toFixed(0) + "K";
+  return String(p);
+}
+
+let chartDrawn = false;
+function drawScaleChart() {
+  const svg = $("#scaleChart");
+  if (!svg || chartDrawn) { positionChartDots(); return; }
+  chartDrawn = true;
+
+  const W = 860, H = 420, m = { t: 24, r: 96, b: 36, l: 52 };
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const x0 = 1954, x1 = 2027, e0 = 2, e1 = 13; // year range, log10 exponent range
+  const X = (yr) => m.l + (yr - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = (p) => H - m.b - (Math.log10(p) - e0) / (e1 - e0) * (H - m.t - m.b);
+
+  let s = "";
+  // gridlines: one per 10^n
+  for (let e = e0; e <= e1; e++) {
+    const y = H - m.b - (e - e0) / (e1 - e0) * (H - m.t - m.b);
+    s += `<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" stroke="var(--hairline)" stroke-width="1"/>`;
+    if (e % 3 === 0 || e === e0) {
+      const lbl = e === 3 ? "1K" : e === 6 ? "1M" : e === 9 ? "1B" : e === 12 ? "1T" : "100";
+      s += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--muted)">${lbl}</text>`;
+    }
+  }
+  // x axis ticks
+  for (let yr = 1960; yr <= 2020; yr += 20) {
+    s += `<text x="${X(yr)}" y="${H - m.b + 22}" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">${yr}</text>`;
+    s += `<line x1="${X(yr)}" y1="${H - m.b}" x2="${X(yr)}" y2="${H - m.b + 5}" stroke="var(--baseline)" stroke-width="1"/>`;
+  }
+  s += `<line x1="${m.l}" y1="${H - m.b}" x2="${W - m.r}" y2="${H - m.b}" stroke="var(--baseline)" stroke-width="1.5"/>`;
+  // series line
+  let path = "";
+  SCALE_DATA.forEach((d, i) => { path += (i === 0 ? "M" : "L") + X(d.yr).toFixed(1) + " " + Y(d.params).toFixed(1) + " "; });
+  s += `<path d="${path}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>`;
+  // points + selective labels
+  SCALE_DATA.forEach((d, i) => {
+    s += `<circle class="dot" data-i="${i}" cx="${X(d.yr).toFixed(1)}" cy="${Y(d.params).toFixed(1)}" r="4.5" fill="var(--s1)" stroke="var(--surface)" stroke-width="2"/>`;
+    if (DIRECT_LABELS.has(d.name)) {
+      const above = d.name.startsWith("Perceptron") || d.name.startsWith("AlexNet");
+      const dy = above ? -12 : 18;
+      const anchor = d.yr > 2018 ? "start" : "middle";
+      const dx = d.yr > 2018 ? 10 : 0;
+      s += `<text x="${(X(d.yr) + dx).toFixed(1)}" y="${(Y(d.params) + dy).toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="700" font-family="var(--mono)" fill="var(--ink-2)">${d.name.replace(" (Mark I)", "").replace(" (est.)", "")}</text>`;
+    }
+  });
+  // invisible larger hit targets
+  SCALE_DATA.forEach((d, i) => {
+    s += `<circle class="hit" data-i="${i}" cx="${X(d.yr).toFixed(1)}" cy="${Y(d.params).toFixed(1)}" r="15" fill="transparent" style="cursor:pointer"/>`;
+  });
+  svg.innerHTML = s;
+
+  // tooltip
+  const tip = $("#chartTip");
+  svg.addEventListener("pointermove", (ev) => {
+    const t = ev.target.closest(".hit");
+    if (!t) { tip.style.display = "none"; return; }
+    const d = SCALE_DATA[+t.dataset.i];
+    const card = svg.closest(".chart-card").getBoundingClientRect();
+    const dot = t.getBoundingClientRect();
+    tip.innerHTML = `<b>${d.name} · ${d.yr}</b>${fmtParams(d.params)} parameters`;
+    tip.style.left = (dot.left + dot.width / 2 - card.left) + "px";
+    tip.style.top = (dot.top - card.top) + "px";
+    tip.style.display = "block";
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; });
+
+  // table view
+  const tbody = $("#chartTable tbody");
+  tbody.innerHTML = SCALE_DATA.map(d =>
+    `<tr><td class="num">${d.yr}</td><td>${d.name}</td><td class="num">${fmtParams(d.params)}</td><td>${d.note}</td></tr>`
+  ).join("");
+}
+function positionChartDots() { /* static SVG; nothing to reposition */ }
+
+/* ================= curriculum ================= */
+const PHASES = [
+  {
+    name: "Phase 0 · Python Foundations", color: "var(--s1)",
+    blurb: "No programming experience assumed. Eight modules that take you from a blank cell to writing, structuring, and debugging real programs.",
+    items: [
+      { dir: "mod1_intro_to_python", title: "Intro to Python", desc: "Variables, types, printing — your first working code." },
+      { dir: "mod2_numpy_fundamentals", title: "NumPy Fundamentals", desc: "Arrays and vectorized math, the bedrock of all ML in Python." },
+      { dir: "mod3_loops_and_conditions", title: "Loops & Conditions", desc: "Control flow: making programs decide and repeat." },
+      { dir: "mod4_functions", title: "Functions", desc: "Packaging logic you can reuse, test, and reason about." },
+      { dir: "mod5_intro_to_data_science", title: "Intro to Data Science", desc: "First real datasets: loading, exploring, fitting simple curves." },
+      { dir: "mod6_object_oriented_programming", title: "Object-Oriented Programming", desc: "Classes and objects — the way libraries like scikit-learn are built." },
+      { dir: "mod7_software_development", title: "Software Development", desc: "Writing code other people (and future-you) can work with." },
+      { dir: "mod8_debugging", title: "Debugging", desc: "Finding and fixing bugs — featuring a deliberately broken TicTacToe to repair." }
+    ]
+  },
+  {
+    name: "Phase 1 · Core Machine Learning", color: "var(--s2)",
+    blurb: "The classical toolkit: how models fit data, how to measure whether they're any good, and the four workhorse algorithms every practitioner knows.",
+    items: [
+      { dir: "01_Github_Colab_Intro", title: "GitHub & Colab Workflow", desc: "Forking, cloning, and running notebooks in the cloud — the setup for everything that follows." },
+      { dir: "02_Pandas_and_Matplotlib", title: "Pandas & Matplotlib", desc: "Wrangling tables and plotting them — the daily bread of data work." },
+      { dir: "03_Regression", title: "Regression", desc: "Fitting lines and curves; your first encounter with loss and gradient descent." },
+      { dir: "04_Classification_Metrics", title: "Classification & Model Evaluation", desc: "Accuracy, precision, recall, ROC curves — and why accuracy alone will lie to you." },
+      { dir: "05_Nearest_Neighbors", title: "K-Nearest Neighbors", desc: "The simplest classifier that works: ask the neighbors." },
+      { dir: "06_SVM", title: "Support Vector Machines", desc: "Finding the widest margin between classes — and the kernel trick." },
+      { dir: "07_Decision Tree", title: "Decision Trees", desc: "Models you can read: learned flowcharts of if-then splits." }
+    ]
+  },
+  {
+    name: "Phase 2 · Signals & Neural Networks", color: "var(--s3)",
+    blurb: "Time-varying data — audio, sensors, biosignals — and the move from classical ML to networks that learn their own features.",
+    items: [
+      { dir: "08_TimeSeries", title: "Time Series", desc: "Data with a clock: trends, windows, and prediction over time." },
+      { dir: "09_SignalsProcessing", title: "Signal Processing", desc: "Sampling, filtering, and working with real audio waveforms." },
+      { dir: "10_FourierTransforms", title: "Fourier Transforms", desc: "Every signal is a sum of frequencies — the most useful trick in signal analysis." },
+      { dir: "11_SignalsML", title: "Machine Learning on Signals", desc: "Extracting features from signals and feeding them to classifiers." },
+      { dir: "12_NeuralNetworks", title: "Neural Networks (2 parts)", desc: "Layers, activations, backpropagation — building and training your first deep nets." },
+      { dir: "13_Convolution", title: "Convolution", desc: "The sliding-window operation that lets networks see patterns anywhere." },
+      { dir: "14_1DConvNets", title: "1D Convolutional Networks", desc: "CNNs applied to signals, with TensorFlow — plus a helper library to read." }
+    ]
+  },
+  {
+    name: "Phase 3 · Computer Vision & Beyond", color: "var(--s4)",
+    blurb: "Images as data: unsupervised structure, full 2D CNNs on real medical imagery, and standing on the shoulders of pre-trained giants.",
+    items: [
+      { dir: "15_ImageFetauresAndKmeansClustering", title: "Image Features & K-Means", desc: "Unsupervised learning: clustering images by their visual features." },
+      { dir: "16_2DConvNets", title: "2D Convolutional Networks", desc: "Building an image classifier for histological (tissue) images from scratch." },
+      { dir: "17_TransferLearning", title: "Transfer Learning", desc: "Fine-tuning networks pre-trained on millions of images — the technique behind the modern AI era, and your capstone." }
+    ]
+  }
+];
+
+(function renderCurriculum() {
+  const root = $("#curriculum");
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("mlt-progress") || "{}"); } catch (e) { saved = {}; }
+
+  let html = "";
+  PHASES.forEach((ph, pi) => {
+    html += `<section class="phase" style="--phase-color:${ph.color}">
+      <div class="phase-head">
+        <h2 style="margin:0; font-size:1.15rem;">${ph.name}</h2>
+        <div class="phase-bar"><span data-bar="${pi}" style="width:0%"></span></div>
+        <span class="phase-count" data-count="${pi}"></span>
+      </div>
+      <p style="color:var(--ink-2); font-size:0.92rem; margin:6px 0 0;">${ph.blurb}</p>
+      <div class="course-grid">`;
+    ph.items.forEach((it) => {
+      const id = it.dir;
+      const done = !!saved[id];
+      html += `<label class="card course${done ? " done" : ""}" data-id="${id}" data-phase="${pi}">
+        <input type="checkbox" ${done ? "checked" : ""} aria-label="Mark ${it.title} complete">
+        <span>
+          <span class="course-dir">${it.dir}/</span><br>
+          <span class="course-title">${it.title}</span>
+          <span class="course-desc" style="display:block">${it.desc}</span>
+        </span>
+      </label>`;
+    });
+    html += `</div></section>`;
+  });
+  root.innerHTML = html;
+
+  function refresh() {
+    let saved2 = {};
+    try { saved2 = JSON.parse(localStorage.getItem("mlt-progress") || "{}"); } catch (e) { saved2 = {}; }
+    let total = 0, doneTotal = 0;
+    PHASES.forEach((ph, pi) => {
+      const done = ph.items.filter(it => saved2[it.dir]).length;
+      total += ph.items.length; doneTotal += done;
+      const bar = root.querySelector(`[data-bar="${pi}"]`);
+      const cnt = root.querySelector(`[data-count="${pi}"]`);
+      if (bar) bar.style.width = (done / ph.items.length * 100) + "%";
+      if (cnt) cnt.textContent = `${done}/${ph.items.length}`;
+    });
+    const pct = Math.round(doneTotal / total * 100);
+    $("#overallBar").style.width = pct + "%";
+    $("#overallPct").textContent = pct + "%";
+  }
+
+  root.addEventListener("change", (ev) => {
+    const label = ev.target.closest(".course");
+    if (!label) return;
+    let s = {};
+    try { s = JSON.parse(localStorage.getItem("mlt-progress") || "{}"); } catch (e) { s = {}; }
+    if (ev.target.checked) s[label.dataset.id] = true; else delete s[label.dataset.id];
+    try { localStorage.setItem("mlt-progress", JSON.stringify(s)); } catch (e) { /* private mode */ }
+    label.classList.toggle("done", ev.target.checked);
+    refresh();
+  });
+
+  $("#btnClearProgress").addEventListener("click", () => {
+    try { localStorage.removeItem("mlt-progress"); } catch (e) { /* ignore */ }
+    root.querySelectorAll("input[type=checkbox]").forEach(cb => { cb.checked = false; });
+    root.querySelectorAll(".course").forEach(c => c.classList.remove("done"));
+    refresh();
+  });
+
+  refresh();
+})();
+
+/* ================= resources ================= */
+const RESOURCES = [
+  { cat: "Courses", title: "Machine Learning Specialization — Andrew Ng", url: "https://www.coursera.org/specializations/machine-learning-introduction", desc: "The classic gentle-but-rigorous introduction; pairs beautifully with Phase 1 of this curriculum." },
+  { cat: "Courses", title: "fast.ai — Practical Deep Learning", url: "https://course.fast.ai", desc: "Top-down and code-first: train state-of-the-art models in lesson one, understand them by lesson seven." },
+  { cat: "Courses", title: "Stanford CS231n — CNNs for Visual Recognition", url: "https://cs231n.stanford.edu", desc: "The definitive deep-dive into convolutional networks — the theory behind Phases 2 and 3." },
+  { cat: "Courses", title: "Stanford CS229 — Machine Learning", url: "https://cs229.stanford.edu", desc: "The full mathematical treatment of classical ML, with legendary lecture notes." },
+  { cat: "Videos", title: "3Blue1Brown — Neural Networks series", url: "https://www.3blue1brown.com/topics/neural-networks", desc: "The most beautiful visual explanation of what a neural network actually does. Watch before tutorial 12." },
+  { cat: "Videos", title: "Andrej Karpathy — Neural Networks: Zero to Hero", url: "https://karpathy.ai/zero-to-hero.html", desc: "Build backpropagation, then GPT, from scratch in raw Python — spellbinding and completely free." },
+  { cat: "Books", title: "An Introduction to Statistical Learning", url: "https://www.statlearning.com", desc: "The free, friendly standard text for classical ML — with Python labs matching Phase 1 topics." },
+  { cat: "Books", title: "Deep Learning — Goodfellow, Bengio & Courville", url: "https://www.deeplearningbook.org", desc: "The comprehensive theory reference for neural networks, free online." },
+  { cat: "Books", title: "Dive into Deep Learning (d2l.ai)", url: "https://d2l.ai", desc: "An interactive textbook where every concept ships with runnable code in three frameworks." },
+  { cat: "Tools", title: "Google Colab", url: "https://colab.research.google.com", desc: "Free GPUs in your browser — where every notebook in this curriculum is meant to run." },
+  { cat: "Tools", title: "TensorFlow Playground", url: "https://playground.tensorflow.org", desc: "A bigger sibling of this site's chapter-01 playground: layered nets on toy data, live in the browser." },
+  { cat: "Tools", title: "scikit-learn documentation", url: "https://scikit-learn.org/stable/user_guide.html", desc: "Exceptional docs with worked examples for every algorithm in Phase 1 — a reference and a textbook in one." },
+  { cat: "Tools", title: "Kaggle", url: "https://www.kaggle.com", desc: "Competitions, free courses, and thousands of datasets to practice on once the curriculum feels comfortable." },
+  { cat: "Tools", title: "Hugging Face", url: "https://huggingface.co", desc: "The home of open models — where transfer learning (tutorial 17) meets the modern ecosystem." },
+  { cat: "Papers", title: "Attention Is All You Need (2017)", url: "https://arxiv.org/abs/1706.03762", desc: "The transformer paper. Eight pages that reshaped the entire field." },
+  { cat: "Papers", title: "ImageNet Classification with Deep CNNs (2012)", url: "https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html", desc: "AlexNet — the paper that started the deep learning era." },
+  { cat: "Papers", title: "Distill.pub archive", url: "https://distill.pub", desc: "Interactive, visual explanations of hard ML ideas — the gold standard of research communication." },
+  { cat: "Data", title: "UCI Machine Learning Repository", url: "https://archive.ics.uci.edu", desc: "Hundreds of classic datasets — the same wells the classical ML literature drew from." },
+  { cat: "Data", title: "Papers with Code", url: "https://paperswithcode.com", desc: "Every benchmark, every state-of-the-art result, with the code that produced it." }
+];
+
+(function renderResources() {
+  const cats = ["All", ...new Set(RESOURCES.map(r => r.cat))];
+  const filtersEl = $("#resFilters"), gridEl = $("#resGrid");
+  let active = "All";
+
+  function renderFilters() {
+    filtersEl.innerHTML = cats.map(c =>
+      `<button class="chip-btn" data-cat="${c}" aria-pressed="${c === active}">${c}${c === "All" ? " (" + RESOURCES.length + ")" : ""}</button>`
+    ).join("");
+  }
+  function renderGrid() {
+    const items = RESOURCES.filter(r => active === "All" || r.cat === active);
+    gridEl.innerHTML = items.map(r =>
+      `<div class="card res">
+        <span class="cat">${r.cat}</span>
+        <a class="title" href="${r.url}" target="_blank" rel="noopener">${r.title} ↗</a>
+        <p>${r.desc}</p>
+      </div>`
+    ).join("");
+  }
+  filtersEl.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-cat]");
+    if (!b) return;
+    active = b.dataset.cat;
+    renderFilters(); renderGrid();
+  });
+  renderFilters(); renderGrid();
+})();
+
+/* boot */
+route();
+</script>
+
+</body>
+</html>
